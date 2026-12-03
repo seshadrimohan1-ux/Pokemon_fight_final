@@ -143,9 +143,21 @@ electro_fist = Attack("Electro Fist",30,"electric")
 zap = Attack("Zap",20,"electric")
 slap = Attack("Slap",20,"normal")
 normal_fist = Attack("Normal Fist",30,"normal")
-harden = Attack("Harden",1,"defense")
+splash = Attack("Splash",25,"water")
+flop = Attack("Flop",10,"water")
+burn = Attack("Burn",25,"fire")
+flame = Attack("Flame",40,"fire")
+pollen = Attack("Pollen",10,"grass")
+leaf_cut = Attack("Leaf cut",25,"grass")
 
-test_attacks = [electro_fist,zap,slap,harden]
+test_attacks = [electro_fist,zap,slap,normal_fist]
+pikachu_attacks = [electro_fist,zap,slap,normal_fist]
+electrode_attacks = [flop,zap,slap,normal_fist]
+oddish_attacks = [pollen,zap,slap,leaf_cut]
+torchic_attacks = [flame,burn,slap,normal_fist]
+mudkip_attacks = [splash,flop,slap,normal_fist]
+
+
 '''
 pokemon
 '''
@@ -159,17 +171,17 @@ def make_pokemon(pokemon: int)-> Pokemon:
     '''
     
     if pokemon == 0:
-        return Pokemon("Pikachu",test_attacks,"electric",100,100,0.5,give_sprite(0))
+        return Pokemon("Pikachu",pikachu_attacks,"electric",100,100,0.5,give_sprite(0))
     if pokemon == 1:
-        return Pokemon("Electrode",test_attacks,"electric",200,200,0.5,give_sprite(1))
+        return Pokemon("Electrode",electrode_attacks,"electric",200,200,0.5,give_sprite(1))
     if pokemon == 2:
-        return Pokemon("Oddish",test_attacks,"grass",50,50,0.5,give_sprite(2))
+        return Pokemon("Oddish",oddish_attacks,"grass",50,50,0.5,give_sprite(2))
     if pokemon == 3:
-        return Pokemon("Seedot",test_attacks,"grass",75,75,0.5,give_sprite(3))
+        return Pokemon("Seedot",oddish_attacks,"grass",75,75,0.5,give_sprite(3))
     if pokemon == 4:
-        return Pokemon("Torchic",test_attacks,"fire",75,75,0.3,give_sprite(4))
+        return Pokemon("Torchic",torchic_attacks,"fire",75,75,0.3,give_sprite(4))
     if pokemon == 5:
-        return Pokemon("Mudkip",test_attacks,"water",125,125,0.3,give_sprite(5))
+        return Pokemon("Mudkip",mudkip_attacks,"water",125,125,0.3,give_sprite(5))
     
     return Pokemon("Pikachu",test_attacks,"electric",100,100,0.5,give_sprite(0))
 
@@ -430,30 +442,30 @@ def opponent_update(state: State, their_name: str, you_name: str, choice: str) -
         if choice == "hard":
             for index, poketype in enumerate(state.you_pokemon):
                 if poketype.element == "electric":
-                        state.enemy_pokemon[index] = make_pokemon(2)
+                        state.enemy_pokemon[index] = make_pokemon(random.randint(2,3))
                 elif poketype.element == "fire":
-                        state.enemy_pokemon[index] = make_pokemon(2)
+                        state.enemy_pokemon[index] = make_pokemon(5)
                 elif poketype.element == "water":
-                        state.enemy_pokemon[index] = make_pokemon(1)
+                        state.enemy_pokemon[index] = make_pokemon(random.randint(2,3))
                 elif poketype.element == "grass":
-                        state.enemy_pokemon[index] = make_pokemon(1)                
+                        state.enemy_pokemon[index] = make_pokemon(4)                
                 else:
                         state.enemy_pokemon[index] = make_pokemon(1)
         elif choice =="easy":
             for index, poketype in enumerate(state.you_pokemon):
                 if poketype.element == "electric":
-                        state.enemy_pokemon[index] = make_pokemon(2)
+                        state.enemy_pokemon[index] = make_pokemon(5)
                 elif poketype.element == "fire":
-                        state.enemy_pokemon[index] = make_pokemon(2)
+                        state.enemy_pokemon[index] = make_pokemon(random.randint(2,3))
                 elif poketype.element == "water":
-                        state.enemy_pokemon[index] = make_pokemon(1)
+                        state.enemy_pokemon[index] = make_pokemon(random.randint(2,3))
                 elif poketype.element == "grass":
-                        state.enemy_pokemon[index] = make_pokemon(1)                
+                        state.enemy_pokemon[index] = make_pokemon(5)                
                 else:
                         state.enemy_pokemon[index] = make_pokemon(1)
         else:
             for index, poketype in enumerate(state.you_pokemon):
-                state.enemy_pokemon[index] = make_pokemon(2)
+                state.enemy_pokemon[index] = make_pokemon(random.randint(0,5))
         
     state.you = you_name
     state.enemy = their_name
@@ -743,4 +755,4 @@ def switch(state: State) -> Page:
 
 
 
-start_server(State("Blue",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],"Red",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],"The fight has started!",0,0,0), initial_route = "index")
+start_server(State("Blue",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],"Red",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],"The fight has started!",0,0,0), initial_route = "index") 
