@@ -134,6 +134,7 @@ class State:
     picked1: int
     picked2: int
     picked3: int
+    difficulty: str
     
 
 '''
@@ -185,8 +186,8 @@ def make_pokemon(pokemon: int)-> Pokemon:
     
     return Pokemon("Pikachu",test_attacks,"electric",100,100,0.5,give_sprite(0))
 
-assert_equal(make_pokemon(0),Pokemon("Pikachu",test_attacks,"electric",100,100,0.5,give_sprite(0)))
-assert_equal(make_pokemon(1),Pokemon("Electrode",test_attacks,"electric",200,200,0.5,give_sprite(1)))
+assert_equal(make_pokemon(0),Pokemon("Pikachu",pikachu_attacks,"electric",100,100,0.5,give_sprite(0)))
+assert_equal(make_pokemon(1),Pokemon("Electrode",electrode_attacks,"electric",200,200,0.5,give_sprite(1)))
 
 
 pikachu = Pokemon("Pikachu",test_attacks,"electric",100,100,0.5,give_sprite(0))
@@ -235,8 +236,8 @@ def switch_pokemon(state: State, pokemon: int,change: int) -> Pokemon:
     return make_pokemon(state.picked1)
 
 assert_equal(switch_pokemon(State("Blue",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],
-                   "Red",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],"The fight has started!",0,0,0),
-             1, 1),Pokemon("Electrode",test_attacks,"electric",200,200,0.5,give_sprite(1)))
+                   "Red",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],"The fight has started!",0,0,0,"easy"),
+             1, 1),Pokemon("Electrode",electrode_attacks,"electric",200,200,0.5,give_sprite(1)))
     
 def calc_attack(state: State, attack_num: int) -> bool:
     '''
@@ -418,7 +419,7 @@ def pick_opponent(state: State) -> Page:
         "\n",
         "select enemy difficulty",
         "\n",
-        SelectBox("choice",["easy","medium","hard"],"easy"),
+        SelectBox("choice",["easy","medium","hard"],state.difficulty),
         "\n",
         Button("Confirm Changes","opponent_update"),
         
@@ -469,6 +470,7 @@ def opponent_update(state: State, their_name: str, you_name: str, choice: str) -
         
     state.you = you_name
     state.enemy = their_name
+    state.difficulty = choice
     return pick_opponent(state)
         
         
@@ -616,7 +618,7 @@ def restart(state: State) -> Page:
     return index(state)
 
 @route
-def end_game(state: State) -> Page:
+def end_game_loss(state: State) -> Page:
     '''
     The end game page that occurs after the battle
     
@@ -625,10 +627,23 @@ def end_game(state: State) -> Page:
     clicks the button
     '''
     return Page(state, [
-        "whoa ho ho! You Won/Lost! \n", 
+        "Ah, man... You Lost! \n", 
         Button("Start again", "restart"),
     ])
 
+@route
+def end_game_win(state: State) -> Page:
+    '''
+    The end game page that occurs after the battle
+    
+    attributes:
+    state - the State class to be fed into the index again when the user
+    clicks the button
+    '''
+    return Page(state, [
+        "whoa ho ho! You Won! \n", 
+        Button("Start again", "restart"),
+    ])
 @route
 def attack_one(state: State) -> Page:
     '''
@@ -645,13 +660,13 @@ def attack_one(state: State) -> Page:
     if state.enemy_pokemon[0].health < 1:
         state.enemy_pokemon = state.enemy_pokemon[1:]
     if not state.enemy_pokemon:
-        return end_game(state)
+        return end_game_win(state)
     calc_enemy_attack(state)
 
     if state.you_pokemon[0].health < 1:
         state.you_pokemon = state.you_pokemon[1:]
     if not state.you_pokemon:
-        return end_game(state)
+        return end_game_loss(state)
     return enter_fight(state)
 
 @route
@@ -670,13 +685,13 @@ def attack_two(state: State) -> Page:
     if state.enemy_pokemon[0].health < 1:
         state.enemy_pokemon = state.enemy_pokemon[1:]
     if not state.enemy_pokemon:
-        return end_game(state)
+        return end_game_win(state)
     calc_enemy_attack(state)
 
     if state.you_pokemon[0].health < 1:
         state.you_pokemon = state.you_pokemon[1:]
     if not state.you_pokemon:
-        return end_game(state)
+        return end_game_loss(state)
     return enter_fight(state)
 
 @route
@@ -695,13 +710,13 @@ def attack_three(state: State) -> Page:
     if state.enemy_pokemon[0].health < 1:
         state.enemy_pokemon = state.enemy_pokemon[1:]
     if not state.enemy_pokemon:
-        return end_game(state)
+        return end_game_win(state)
     calc_enemy_attack(state)
 
     if state.you_pokemon[0].health < 1:
         state.you_pokemon = state.you_pokemon[1:]
     if not state.you_pokemon:
-        return end_game(state)
+        return end_game_loss(state)
     return enter_fight(state)
 
 @route
@@ -720,13 +735,13 @@ def attack_four(state: State) -> Page:
     if state.enemy_pokemon[0].health < 1:
         state.enemy_pokemon = state.enemy_pokemon[1:]
     if not state.enemy_pokemon:
-        return end_game(state)
+        return end_game_win(state)
     calc_enemy_attack(state)
 
     if state.you_pokemon[0].health < 1:
         state.you_pokemon = state.you_pokemon[1:]
     if not state.you_pokemon:
-        return end_game(state)
+        return end_game_loss(state)
     return enter_fight(state)
 
 @route
@@ -755,4 +770,4 @@ def switch(state: State) -> Page:
 
 
 
-start_server(State("Blue",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],"Red",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],"The fight has started!",0,0,0), initial_route = "index") 
+start_server(State("Blue",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],"Red",[make_pokemon(0),make_pokemon(0),make_pokemon(0)],"The fight has started!",0,0,0,"easy"), initial_route = "index")  
